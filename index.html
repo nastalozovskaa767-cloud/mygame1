@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гра «Спіймай кульку»</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #17152e, #33265c);
+            color: white;
+            text-align: center;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 25px;
+            background: #17152e;
+            box-shadow: 0 3px 15px #0005;
+        }
+
+        h1 {
+            margin: 0;
+            color: #b99aff;
+            font-size: 36px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .info {
+            background: #ffffff15;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .info h2 {
+            color: #d2bdff;
+        }
+
+        #hitsLeft {
+            font-size: 35px;
+            font-weight: bold;
+            color: #c5a5ff;
+            transition: font-size 0.2s;
+        }
+
+        #message {
+            font-size: 22px;
+            margin: 20px;
+            min-height: 30px;
+            color: #aaffc3;
+        }
+
+        .game {
+            height: 350px;
+            background: #ffffff12;
+            border: 2px solid #a98aff;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #ball {
+            width: 65px;
+            height: 65px;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #b18aff, #7040d8);
+            border-radius: 50%;
+            position: absolute;
+            top: 130px;
+            left: 130px;
+            cursor: pointer;
+            box-shadow: 0 0 25px #a98aff;
+            transition: transform 0.15s;
+        }
+
+        #ball:hover {
+            transform: scale(1.1);
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 12px;
+            background: #a98aff;
+            color: #17152e;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #c5aaff;
+        }
+
+        footer {
+            padding: 20px;
+            color: #bcb0d8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🎯 Спіймай кульку</h1>
+    </header>
+
+    <div class="container">
+
+        <div class="info">
+            <h2>Правила гри</h2>
+            <p>Натискай на кульку, щоб набирати влучення.</p>
+            <p>Тобі потрібно зробити 20 влучень, щоб перемогти!</p>
+
+            <h2>Залишилося влучень:</h2>
+            <div id="hitsLeft">20</div>
+
+            <div id="message">Починай гру!</div>
+        </div>
+
+        <div class="game" id="game">
+            <div id="ball" onclick="catchBall()"></div>
+        </div>
+
+        <button onclick="restartGame()">Почати заново</button>
+
+    </div>
+
+    <footer>
+        Навчальний проєкт з JavaScript
+    </footer>
+
+    <script>
+        let interval = 2000;
+        const startInterval = 2000;
+        const step = 100;
+
+        const ball = document.getElementById("ball");
+        const hitsLeft = document.getElementById("hitsLeft");
+        const message = document.getElementById("message");
+        const game = document.getElementById("game");
+
+        function catchBall() {
+            if (interval <= 0) {
+                return;
+            }
+
+            interval = interval - step;
+
+            let remainingHits = interval / step;
+
+            hitsLeft.textContent = remainingHits;
+
+            // Чим менше влучень залишилося,
+            // тим більшим стає напис
+            let newSize = 35 + (20 - remainingHits) * 2;
+            hitsLeft.style.fontSize = newSize + "px";
+
+            if (interval <= 0) {
+                interval = 0;
+                hitsLeft.textContent = "0";
+                message.textContent = "🎉 Ви виграли!";
+                ball.style.display = "none";
+
+                setTimeout(function() {
+                    restartGame();
+                }, 2000);
+
+                return;
+            }
+
+            message.textContent = "Чудово! Продовжуй!";
+
+            moveBall();
+        }
+
+        function moveBall() {
+            let maxX = game.clientWidth - ball.offsetWidth;
+            let maxY = game.clientHeight - ball.offsetHeight;
+
+            let x = Math.random() * maxX;
+            let y = Math.random() * maxY;
+
+            ball.style.left = x + "px";
+            ball.style.top = y + "px";
+        }
+
+        function restartGame() {
+            interval = startInterval;
+
+            hitsLeft.textContent = interval / step;
+            hitsLeft.style.fontSize = "35px";
+
+            message.textContent = "Починай гру!";
+
+            ball.style.display = "block";
+
+            moveBall();
+        }
+    </script>
+
+</body>
+</html>
